@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>License Admin Panel</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+    .box {
+      width: 100%;
+      max-width: 520px;
+      background: #131c31;
+      border: 1px solid #243252;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h2 { margin-top: 0; font-size: 20px; }
+    input, button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 14px;
+    }
+    input {
+      background: #0b1020;
+      color: #fff;
+      flex: 1;
+    }
+    button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button.danger { background: #dc2626; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .card {
+      background: #0b1020;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .num { font-size: 22px; font-weight: bold; color: #38bdf8; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b1020;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .hidden { display: none; }
+    .err { color: #f87171; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h2>Админ панельге кіру</h2>
+    <div class="row">
+      <input type="password" id="passInput" placeholder="Парольді жазыңыз" />
+      <button onclick="login()">Кіру</button>
+    </div>
+    <div class="err" id="errMsg"></div>
+  </div>
+
+  <div class="box hidden" id="panelBox">
+    <h2>Кілтті басқару панелі</h2>
+    <div class="row">
+      <input type="text" id="keyInput" placeholder="Жаңа кілт (мысалы: VIP-2026)" />
+      <button onclick="addKey()">Қосу</button>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <div class="num" id="totalCount">0</div>
+        <div>Барлық кілт</div>
+      </div>
+      <div class="card">
+        <div class="num" id="activeCount">0</div>
+        <div>Белсенді</div>
+      </div>
+    </div>
+
+    <ul id="keyList"></ul>
+    <button class="danger" onclick="clearAll()">Бәрін өшіру</button>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "1234"; // Өз пароліңізді осында жазыңыз
+    let keys = JSON.parse(localStorage.getItem("demo_keys") || "[]");
+
+    function login() {
+      const val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASS) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("panelBox").classList.remove("hidden");
+        render();
+      } else {
+        document.getElementById("errMsg").textContent = "Пароль қате!";
+      }
+    }
+
+    function save() {
+      localStorage.setItem("demo_keys", JSON.stringify(keys));
+      render();
+    }
+
+    function addKey() {
+      const input = document.getElementById("keyInput");
+      const name = input.value.trim();
+      if (!name) return;
+      keys.push({ id: Date.now(), name, active: true });
+      input.value = "";
+      save();
+    }
+
+    function toggleKey(id) {
+      keys = keys.map(k => k.id === id ? { ...k, active: !k.active } : k);
+      save();
+    }
+
+    function deleteKey(id) {
+      keys = keys.filter(k => k.id !== id);
+      save();
+    }
+
+    function clearAll() {
+      keys = [];
+      save();
+    }
+
+    function render() {
+      const list = document.getElementById("keyList");
+      list.innerHTML = "";
+      keys.forEach(k => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${k.name} — <b>${k.active ? "Белсенді" : "Өшірулі"}</b></span>
+          <span>
+            <button onclick="toggleKey(${k.id})">Ауыстыру</button>
+            <button class="danger" onclick="deleteKey(${k.id})">Өшіру</button>
+          </span>
+        `;
+        list.appendChild(li);
+      });
+      document.getElementById("totalCount").textContent = keys.length;
+      document.getElementById("activeCount").textContent = keys.filter(k => k.active).length;
+    }
+  </script>
+</body>
+</html>
